@@ -42,7 +42,7 @@ def check_group(value) -> None:
     if not value.strip():
         raise ValueError('group: не должно быть пустым')
 ```
-4. ```check_data``` - `gpa` должен быть числом (`bool` исключён) в диапазоне [0,5].
+4. ```check_gpa``` - `gpa` должен быть числом (`bool` исключён) в диапазоне [0,5].
 ```python
 def check_gpa(value) -> None:
     if isinstance(value,bool) or not isinstance(value,(int,float)):
@@ -206,36 +206,41 @@ def students_to_json(students, path) -> None:
     with jp.open('w',encoding='utf-8') as p:
         json.dump(data, p, ensure_ascii=False, indent=2)
 ```
-### student_from_dict(d) -> dict
+### students_from_json(path) -> list[dict]
 Читает JSON-файл и проверяет, что внутри массив. Каждую запись (словарь) прогоняет через `student_from_dict` и возвращает список проверенных записей.
 ```python
-def student_from_dict(d) -> dict:
-    '''Десериализация: ровно нужные ключи, gpa -> float, валидация.'''
-    if not isinstance(d,dict):
-        raise ValueError(f'ожидается dict, получен {type(d)}')
+def students_from_json(path) -> list[dict]:
+    '''Загружает список студентов из JSON со строгой валидацией каждой записи.
 
-    missing = [k for k in student_fields if k not in d]
-    if missing:
-        raise ValueError(f'отсутствуют ключи: {missing}')
+    Политика обработки битых записей: strict. Первая битая запись
+    вызывает ValueError с номером записи и причиной.
+    '''
 
-    rec = {k: d[k] for k in student_fields} #собираем словарь с нужными ключами
-    #автоматически избавляемся от лишних ключей
-
-    gpa=rec['gpa']
-    if isinstance(gpa,bool):
-        raise ValueError('gpa: bool не допускается')
+    text = read_text(path)
+    if not text.strip():
+        raise ValueError(f'файл {path} пуст')
+        
+    jp=Path(path)
     try:
-        rec['gpa'] = float(gpa)
-    except (TypeError, ValueError):
-        raise ValueError(f'gpa: не удалось привести {gpa} к float')
+        with jp.open('r',encoding='utf-8') as p:
+            data=json.load(p)
+    except json.JSONDecodeError as e:
+        raise ValueError(f"Некорректный формат JSON в файле {path}: {e}") from e
 
-    validate_student(rec)
+    if not isinstance(data,list):
+        raise ValueError (f'ожидался json-массив, получено {type(data)}')
 
-    return rec
+    students=[]
+    for i,item in enumerate(data,1):
+        try:
+            students.append(student_from_dict(item))
+        except ValueError as e:
+            raise ValueError (f'ошибка в записи под indx {i}: {e}') from e
+    return students
 ```
 
 ### Запуск
-`` pythom -m src.lab08.serialize ``
+`` python -m src.lab08.serialize ``
 
 ### Пример работы serialize
 * Корректные записи туда-обратно
