@@ -16,15 +16,17 @@ def students_from_json(path) -> list[dict]:
     Политика обработки битых записей: strict. Первая битая запись
     вызывает ValueError с номером записи и причиной.
     '''
-
-    text = read_text(path)
-    if not text.strip():
-        raise ValueError(f'файл {path} пуст')
-        
+    
     jp=Path(path)
     try:
         with jp.open('r',encoding='utf-8') as p:
-            data=json.load(p)
+            text=p.read()
+
+        if not text.strip():
+            raise ValueError(f'файл {path} пуст')
+        
+        data=json.loads(text)
+
     except json.JSONDecodeError as e:
         raise ValueError(f"Некорректный формат JSON в файле {path}: {e}") from e
 
