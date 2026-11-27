@@ -68,8 +68,14 @@ def validate_student(rec) -> None:
 
 def student_age(rec, today=None) -> int:
     '''Вычисляет полных лет студента на дату today (по умолчанию сегодня).'''
+    
     if today == None:
         today = date.today()
+    elif isinstance(today,str):
+        today= date.fromisoformat(today)
+    elif not isinstance(today,date):
+        raise ValueError('today: ожидается дата или строка в формате YYYY-MM-DD')
+    
     born = date.fromisoformat(rec['birthdate'])
     had_birthday = (today.month, today.day) >= (born.month, born.day)
     if had_birthday == True:
