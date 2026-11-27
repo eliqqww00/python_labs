@@ -4,7 +4,8 @@ from src.lab04.io_txt_csv import read_text
 import json
 
 def students_to_json(students, path) -> None:
-    '''Сохраняет список записей студентов в JSON-файл с предварительной валидацией.'''
+    '''Сохраняет список записей студентов в JSON-файл с предварительной валидацией.
+    students - список словарей (записей студентов) '''
     jp=Path(path)
     data = [student_to_dict(s) for s in students]
     with jp.open('w',encoding='utf-8') as p:
@@ -17,15 +18,16 @@ def students_from_json(path) -> list[dict]:
     вызывает ValueError с номером записи и причиной.
     '''
     
-    jp=Path(path)
+    jp = Path(path)
+
     try:
-        with jp.open('r',encoding='utf-8') as p:
-            text=p.read()
+        with jp.open('r', encoding='utf-8') as p:
+            text = p.read()
 
         if not text.strip():
             raise ValueError(f'файл {path} пуст')
-        
-        data=json.loads(text)
+
+        data = json.loads(text) #json строка -> питон-объект
 
     except json.JSONDecodeError as e:
         raise ValueError(f"Некорректный формат JSON в файле {path}: {e}") from e
