@@ -18,7 +18,7 @@ def check_data(value) -> None:
     try:
         born = date.fromisoformat(value)
     except ValueError:
-        raise ValueError(f'birthdate: некорректная дата {value}, требуется формат YYYY-MM-DD')
+        raise ValueError(f"birthdate: некорректная дата {value}, требуется формат YYYY-MM-DD")
     if born > date.today():
         raise ValueError(f'{value} дата из будущего, студент еще не родился')
 
@@ -52,14 +52,14 @@ def make_student(fio, birthdate, group, gpa) -> dict:
 def validate_student(rec) -> None:
     '''Проверить итоговую запись, при ошибке ValueError'''
     if not isinstance(rec, dict):
-        raise ValueError(f'ожидается словарь, получено {type(rec)}')
+        raise ValueError(f"ожидается словарь, получено {type(rec)}")
     
     expected = set(student_fields) #ожидаемые ключи
     actual = set(rec) # полученные ключи
     if actual != expected:
         missing = expected - actual
         extra = actual - expected
-        raise ValueError(f'неверный набор ключей: не хватает {missing}, лишние {extra}')
+        raise ValueError(f"неверный набор ключей: не хватает {missing}, лишние {extra}")
     
     check_fio(rec['fio'])
     check_data(rec['birthdate'])
@@ -103,11 +103,11 @@ def student_to_dict(rec) -> dict:
 def student_from_dict(d) -> dict:
     '''Десериализация: ровно нужные ключи, gpa -> float, валидация.'''
     if not isinstance(d,dict):
-        raise ValueError(f'ожидается dict, получен {type(d)}')
+        raise ValueError(f"ожидается dict, получен {type(d)}")
 
     missing = [k for k in student_fields if k not in d]
     if missing:
-        raise ValueError(f'отсутствуют ключи: {missing}')
+        raise ValueError(f"отсутствуют ключи: {missing}")
 
     rec = {k: d[k] for k in student_fields} #собираем словарь с нужными ключами
     #автоматически избавляемся от лишних ключей
@@ -118,7 +118,7 @@ def student_from_dict(d) -> dict:
     try:
         rec['gpa'] = float(gpa)
     except (TypeError, ValueError):
-        raise ValueError(f'gpa: не удалось привести {gpa} к float')
+        raise ValueError(f"gpa: не удалось привести {gpa} к float")
 
     validate_student(rec)
 
