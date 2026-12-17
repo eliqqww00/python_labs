@@ -1,0 +1,5 @@
+operation,n,list_seconds,deque_or_ll_seconds,ratio
+queue_pop,10000,0.108518,0.000220,493.0
+insert_front,10000,0.009780,0.001128,8.7
+queue_pop,100000,10.671572,0.002747,3885.1
+insert_front,100000,1.282460,0.016528,77.6
